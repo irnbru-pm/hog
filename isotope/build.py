@@ -48,7 +48,8 @@ with tempfile.TemporaryDirectory(dir=output.parent) as temp:
     run('bun', 'build', '--compile', '--no-compile-autoload-dotenv', '--no-compile-autoload-bunfig',
         '--define=HOG_RELEASE_VERSION=' + json.dumps(upstream),
         '--define=HOG_BUILD_DATE=' + json.dumps(datetime.now(timezone.utc).isoformat()),
-        'src/index.ts', '--outfile', worker, cwd=tree)
+        'src/index.ts', '--outfile', 'dist/hog', cwd=tree)
+    shutil.copy2(tree/'dist/hog', worker)
     shutil.copy2(tree/'LICENSE', resources/'LICENSE')
     run('codesign', '-f', '-s', identity, '--options', 'runtime', '--timestamp',
         '--identifier', 'dev.mxcl.irnbru.hog.symbols', symbols)

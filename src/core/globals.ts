@@ -65,7 +65,7 @@ export const GLOBAL_OPTIONS = {
     skipSslVerification: {
         type: 'boolean',
         env: ['HOG_SKIP_SSL_VERIFICATION'],
-        description: 'Accept any TLS certificate, for a self-hosted PostHog with a self-signed one',
+        description: 'Unavailable in IrnBru, which requires TLS certificate verification',
     },
     noTelemetry: {
         type: 'boolean',
@@ -193,7 +193,7 @@ const WINDOW_MS = 60_000
 
 export function networkRuntime(runtime: Runtime, globals: GlobalOptions): Runtime {
     if (globals.skipSslVerification) {
-        runtime.skipTlsVerification()
+        throw new HogError('tls_required', 'IrnBru requires TLS certificate verification.')
     }
     const limit = globals.rateLimit
     if (limit === undefined && !globals.debug) {
