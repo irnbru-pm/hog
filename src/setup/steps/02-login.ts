@@ -12,7 +12,7 @@ import {
 import type { Context } from '@/core/context'
 import { EXIT_NEEDS_PERSON, EXIT_USAGE, HogError } from '@/core/errors'
 import type { AccessKey } from '@/posthog/access-key'
-import { KEYCHAIN_TIMEOUT_MS } from '@/posthog/credential-store/keychain'
+const KEYCHAIN_TIMEOUT_MS = 60_000
 import { CI_CREDENTIALS_HINT } from '@/posthog/credentials'
 import { LOGIN_SCOPES, type PendingLogin } from '@/posthog/device-auth'
 import { REGION_CHOICES, REGIONS, regionOf, sameHost, type Host } from '@/posthog/host'

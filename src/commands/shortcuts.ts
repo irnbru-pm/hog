@@ -8,7 +8,4 @@ export interface Shortcut {
 // the name comes from the command line, and an object lookup would also match `constructor`.
 export const SHORTCUTS: ReadonlyMap<string, Shortcut> = new Map([
     ['whoami', { use: 'auth status', description: 'Show who hog is logged in as' }],
-    ...['wizard', 'install', 'init'].map(
-        (name) => [name, { use: 'setup', description: 'Set up PostHog in this folder' }] as const
-    ),
 ])

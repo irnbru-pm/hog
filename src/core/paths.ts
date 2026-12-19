@@ -89,7 +89,7 @@ export function storedPath(root: string, path: string): string {
 export function hogDir(runtime: Pick<Runtime, 'env' | 'platform' | 'homeDir' | 'isDevelopment'>): string {
     const { env, platform } = runtime
     const home = runtime.homeDir()
-    const name = runtime.isDevelopment ? 'hog-dev' : 'hog'
+    const name = runtime.isDevelopment ? 'hog-dev' : 'hog-irnbru'
     let folder: string | undefined
     if (platform === 'win32') {
         // Local, not Roaming: a domain profile copies Roaming to a server and to every machine the

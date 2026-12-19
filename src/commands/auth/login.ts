@@ -73,7 +73,7 @@ export default defineCommand({
         'Agents and scripts get a link and a code to hand to a person, then finish with `hog auth login --wait`.',
         'You pick one project when you approve the login. The token only works in that project and renews automatically.',
         'Each project has its own login. The closest `posthog.json` decides which login a command uses. Login writes the host and project to the closest `posthog.json`, or creates one in this folder.',
-        'hog stores the token in the system keychain. If no keychain is available, such as over SSH, it stores the token in a file only you can read.',
+        'IrnBru stores each PostHog Cloud project login in the protected Keychain.',
         'In CI, skip login. Run `hog ci setup` once so jobs use their OIDC token. Or set `HOG_PERSONAL_API_KEY` and `HOG_HOST`, and put the project ID in `posthog.json` as `"projectId"` or in `HOG_PROJECT_ID`.',
     ].join('\n'),
     examples: ['hog auth login', 'hog auth login --region eu', 'hog auth login --read-only', 'hog auth login --wait'],

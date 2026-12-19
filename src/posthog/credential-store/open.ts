@@ -5,5 +5,8 @@ import { KeychainStore } from './keychain'
 import type { StoreChoice } from './types'
 
 export function openStore(runtime: Runtime, kind: StoreChoice): KeychainStore | FileStore {
-    return kind === 'keychain' ? new KeychainStore(runtime) : new FileStore(runtime)
+    if (kind !== 'keychain') {
+        throw new Error('Run hog auth login to save this login in IrnBru.')
+    }
+    return new KeychainStore(runtime)
 }

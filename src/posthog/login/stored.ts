@@ -204,6 +204,7 @@ interface RemovedLogin {
 // secret can be gone already and a retry couldn't revoke it.
 async function removeLogin(runtime: Runtime, target: LoginTarget): Promise<RemovedLogin | undefined> {
     let loaded: AccessKey | undefined
+    let deleted = false
 
     try {
         return await withLoginLock(runtime, target, async () => {
@@ -223,6 +224,8 @@ async function removeLogin(runtime: Runtime, target: LoginTarget): Promise<Remov
                 const { host, projectId } = itemOf(stored)
                 const removed = await openStore(runtime, stored.store).remove(itemName(host, projectId))
 
+                deleted = removed
+
                 // A move that copied the secret to the login's own item but failed to save settings.json
                 // leaves that copy behind, so it becomes a pending removal.
                 const copy: StoredItem[] = stored.storedUnderHost
@@ -237,7 +240,7 @@ async function removeLogin(runtime: Runtime, target: LoginTarget): Promise<Remov
             })
         })
     } catch (error) {
-        await loaded?.logout(runtime).catch(() => undefined)
+        if (deleted) await loaded?.logout(runtime).catch(() => undefined)
         throw error
     }
 }

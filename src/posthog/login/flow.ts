@@ -8,8 +8,6 @@ import {
 import { HogError } from '@/core/errors'
 import type { Runtime } from '@/core/runtime'
 import type { AccessKey, AccessKeyStatus } from '@/posthog/access-key'
-import { FileStore } from '@/posthog/credential-store/file'
-import { probeKeychain } from '@/posthog/credential-store/keychain'
 import { openStore } from '@/posthog/credential-store/open'
 import type { StoreChoice } from '@/posthog/credential-store/types'
 import { pollDeviceLogin, PendingLoginSchema, startDeviceLogin, type PendingLogin } from '@/posthog/device-auth'
@@ -92,46 +90,26 @@ export function loginFlow(
     }
 }
 
-// Each login probes the keychain again, so a login at the desk moves credentials out of the file a
-// login over SSH had to use. Clears every pending login, so an older approval can't replace this one.
 export async function saveLogin(
     runtime: Runtime,
     unverified: AccessKey,
     { replace }: { replace?: (stored: AccessKey) => AccessKey } = {}
 ): Promise<LoggedIn> {
     let key = await unverified.verify(runtime)
-    const probe = await probeKeychain(runtime)
-    let store = openStore(runtime, probe.usable ? 'keychain' : 'file')
-    let keychainError = probe.usable ? null : probe.reason
+    const store = openStore(runtime, 'keychain')
     const target = { host: key.host, projectId: key.projectId }
 
     // Under the renewal lock, so a renewal of the previous login that is still in flight can't
     // store that login over this one.
     const replaced = await withLoginLock(runtime, target, async () => {
-        // Inside the lock, so the revoke below hits the current login. A failed read keeps the new tokens.
+        // Inside the lock, so the revoke below hits the current login.
         const stored =
-            replace && (await readLogin(runtime, await readSettings(runtime), target).catch(() => undefined))?.key
+            replace && (await readLogin(runtime, await readSettings(runtime), target))?.key
         if (stored) {
             key = replace(stored)
         }
 
-        try {
-            // A keychain that times out sends the login to the file below.
-            await writeLogin(runtime, store, key, { leftBehind: [] })
-        } catch (error) {
-            // The probe writes an item of its own, so the keychain can still refuse this login's item,
-            // such as one an older hog build saved.
-            if (store.kind !== 'keychain' || !(error instanceof HogError) || !error.code.startsWith('keychain_')) {
-                throw error
-            }
-
-            keychainError = error.message
-            store = new FileStore(runtime)
-            // The failed keychain write can still land after hog gave up on it.
-            const late = { store: 'keychain', host: key.host, projectId: key.projectId } as const
-            await writeLogin(runtime, store, key, { leftBehind: [late] })
-        }
-
+        await writeLogin(runtime, store, key, { leftBehind: [] })
         return stored || undefined
     })
 
@@ -143,7 +121,7 @@ export async function saveLogin(
         projectId: key.projectId,
         store: store.kind,
         credentialsPath: store.path,
-        keychainError,
+        keychainError: null,
         status: key.status(),
         replacedRevoked: revoked?.revoked ?? null,
     }
