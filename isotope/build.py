@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         directory.mkdir(parents=True)
     worker = helpers / 'worker'
     upstream = json.loads((tree/'package.json').read_text())['version']
-    assert version.split('-')[0] == upstream
+    assert version.split('+')[0] == upstream
     run('bun', 'install', '--frozen-lockfile', '--ignore-scripts', cwd=tree)
     run('bun', 'run', 'typecheck', cwd=tree)
     run('bun', 'test', 'isotope/storage.test.ts', cwd=tree)
@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(dir=output.parent) as temp:
     run('clang++','-std=c++17','-fobjc-arc','-framework','Foundation','-framework','Security',
         f'-DTOOL="{tool}"',f'-DBUNDLE="{name}"','-D'+tool.upper(),src/'launcher.mm','-o',mac/tool)
     (contents/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='dev.mxcl.irnbru.'+tool,
-        CFBundleExecutable=tool,CFBundlePackageType='APPL',CFBundleVersion=version.split('-')[0], CFBundleShortVersionString=version)))
+        CFBundleExecutable=tool,CFBundlePackageType='APPL',CFBundleVersion=version.split('+')[0], CFBundleShortVersionString=version)))
     sign(worker, 'dev.mxcl.irnbru.' + tool + '.worker')
     sign(bundle)
     run('codesign','--verify','--deep','--strict',bundle)
